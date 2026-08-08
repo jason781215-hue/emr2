@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Medical Passport</title>
+<style>
+:root{
+  --blue-950:#0b2545; --blue-800:#123f70; --blue-700:#1d5d91;
+  --blue-500:#4f9bd4; --blue-300:#a9d5f3; --blue-100:#eaf6ff;
+  --ice:#f7fbff; --white:#fff; --text:#18324a; --muted:#6f8497;
+  --border:#d8e8f4; --shadow:0 18px 50px rgba(23,80,120,.10);
+  --page-a:#eef8ff; --page-b:#f9fcff; --page-c:#edf7ff;
+  --sidebar-a:#0d3158; --sidebar-b:#164e7d;
+  --accent:#1d5d91; --accent-soft:#eaf6ff;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Noto Sans TC","Noto Sans",Arial,sans-serif;background:linear-gradient(145deg,var(--page-a),var(--page-b) 55%,var(--page-c));color:var(--text);transition:background .25s,color .25s}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh;display:flex}
+.sidebar{width:280px;background:linear-gradient(180deg,var(--sidebar-a),var(--sidebar-b));color:#fff;padding:26px 18px;position:fixed;inset:0 auto 0 0;z-index:5;overflow:auto}
+.brand{display:flex;gap:12px;align-items:center;padding:4px 8px 28px}
+.brand-mark{width:44px;height:44px;border-radius:14px;background:#dff2ff;color:#155487;display:grid;place-items:center;font-size:24px;font-weight:800}
+.brand h1{font-size:17px;margin:0}.brand small{opacity:.7}
+.nav{display:grid;gap:6px}.nav button{border:0;background:transparent;color:#d9efff;text-align:left;padding:12px 14px;border-radius:12px;display:flex;gap:11px;align-items:center}
+.nav button:hover,.nav button.active{background:rgba(255,255,255,.14);color:#fff}
+.sidebar-footer{margin-top:30px;padding:15px;border:1px solid rgba(255,255,255,.14);border-radius:15px;font-size:12px;color:#cfe8f8;line-height:1.7}
+.main{margin-left:280px;width:calc(100% - 280px);padding:24px;max-width:1500px}
+.topbar{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-bottom:22px}
+.language{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:8px 12px;box-shadow:0 6px 22px rgba(40,100,140,.06)}
+.tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.theme-select{border:1px solid var(--border);background:#fff;color:var(--text);border-radius:10px;padding:9px 11px;outline:0}.pdf-btn{border:0;background:var(--accent);color:#fff;border-radius:10px;padding:10px 14px;font-weight:700;box-shadow:0 7px 18px rgba(29,93,145,.18)}.pdf-btn:hover{filter:brightness(.96)}
+.language select{border:0;outline:0;background:transparent;color:var(--text)}
+.status{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px}.dot{width:8px;height:8px;border-radius:50%;background:#39a96b}
+.hero{background:linear-gradient(135deg,#dff3ff,#fff);border:1px solid var(--border);border-radius:24px;padding:30px;box-shadow:var(--shadow);display:flex;justify-content:space-between;gap:25px;align-items:center}
+.eyebrow{color:var(--blue-700);font-size:12px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase}
+.hero h2{font-size:32px;margin:7px 0 8px;color:var(--blue-950)}
+.hero p{margin:0;color:var(--muted);max-width:700px}
+.med-id{min-width:220px;background:#fff;border:1px solid var(--border);border-radius:17px;padding:16px}.med-id span{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}.med-id strong{font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px;margin-top:18px}
+.card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:0 8px 28px rgba(34,99,140,.06)}
+.card h3{margin:0 0 14px;font-size:17px;color:var(--blue-800)}
+.card p{color:var(--muted);line-height:1.7}
+.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-6{grid-column:span 6}.span-4{grid-column:span 4}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:var(--ice);border:1px solid var(--border);border-radius:14px;padding:15px}.kpi b{font-size:22px;color:var(--blue-800);display:block}.kpi small{color:var(--muted)}
+.list{display:grid;gap:10px}.item{display:flex;gap:12px;padding:12px;border-radius:12px;background:#f8fcff;border:1px solid #e3f0f8}.icon{width:34px;height:34px;border-radius:10px;background:var(--blue-100);display:grid;place-items:center;color:var(--blue-700);flex:0 0 auto}.item strong{display:block;font-size:14px}.item small{color:var(--muted)}
+.table{width:100%;border-collapse:collapse}.table th,.table td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--border);font-size:13px}.table th{color:var(--muted);font-weight:600}
+.section{display:none}.section.active{display:block}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0}.toolbar h2{margin:0;color:var(--blue-950)}
+.btn{border:1px solid var(--border);background:#fff;color:var(--blue-800);padding:9px 13px;border-radius:10px}.btn.primary{background:var(--blue-700);color:#fff;border-color:var(--blue-700)}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.field{display:grid;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:var(--muted);font-weight:700}.field input,.field textarea,.field select{border:1px solid var(--border);border-radius:10px;padding:10px 11px;outline:0;background:#fbfdff}.field textarea{min-height:100px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--blue-500);box-shadow:0 0 0 3px #e5f4ff}
+.notice{padding:13px 15px;background:#eff9ff;border-left:4px solid var(--blue-500);border-radius:10px;color:#49677e;font-size:13px;line-height:1.7}
+.tags{display:flex;flex-wrap:wrap;gap:8px}.tag{padding:6px 9px;border-radius:999px;background:#eaf6ff;color:#23628e;font-size:12px}
+.footer{padding:25px 5px;text-align:center;color:#91a5b4;font-size:12px}
+@media print{body{background:#fff!important}.sidebar,.topbar,.footer,.toolbar .btn{display:none!important}.main{margin:0!important;width:100%!important;padding:0!important}.section{display:none!important}.section.active{display:block!important}.hero,.card{box-shadow:none!important;break-inside:avoid}.grid{display:block}.grid>.card{margin-bottom:14px}.hero{margin-bottom:14px;border:1px solid #cbd8e2}.pdf-page-title{display:block!important}.no-print{display:none!important}}.pdf-page-title{display:none}
+@media(max-width:980px){.sidebar{width:230px}.main{margin-left:230px;width:calc(100% - 230px)}.span-8,.span-6,.span-4{grid-column:span 12}.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.sidebar{position:relative;width:100%;height:auto}.app{display:block}.main{margin-left:0;width:100%;padding:14px}.hero{display:block}.med-id{margin-top:18px}.form-grid{grid-template-columns:1fr}.topbar{align-items:flex-start}.nav{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark">✚</div><div><h1 data-i18n="brand">Personal Medical Passport</h1><small data-i18n="brandSub">個人隨身電子病歷</small></div></div>
+  <nav class="nav">
+    <button class="active" data-section="dashboard">⌂ <span data-i18n="navDashboard">總覽</span></button>
+    <button data-section="personal">◉ <span data-i18n="navPersonal">個人資料</span></button>
+    <button data-section="history">▤ <span data-i18n="navHistory">疾病史</span></button>
+    <button data-section="family">⌘ <span data-i18n="navFamily">家族史</span></button>
+    <button data-section="surgery">⚕ <span data-i18n="navSurgery">手術／住院史</span></button>
+    <button data-section="meds">▥ <span data-i18n="navMeds">用藥／過敏</span></button>
+    <button data-section="tests">◫ <span data-i18n="navTests">檢查／影像</span></button>
+    <button data-section="vaccines">◇ <span data-i18n="navVaccines">疫苗／預防醫療</span></button>
+    <button data-section="reproductive">♡ <span data-i18n="navReproductive">婦科／生殖</span></button>
+    <button data-section="documents">▱ <span data-i18n="navDocs">文件中心</span></button>
+  </nav>
+  <div class="sidebar-footer"><b data-i18n="privacyTitle">隱私提醒</b><br><span data-i18n="privacyText">此版本為純前端靜態網站。資料僅存在瀏覽器記憶體，重新整理後不保證保留；正式使用前應加入加密儲存與備份機制。</span></div>
+</aside>
+
+<main class="main">
+<div class="pdf-page-title"><h1>Personal Medical Passport</h1><p id="printDate"></p></div>
+<div class="topbar">
+  <div class="status"><span class="dot"></span><span data-i18n="offline">Offline • Private local record</span></div>
+  <div class="tools">
+    <div class="language">🌐 <select id="language">
+      <option value="zh-TW">繁體中文</option><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="vi">Tiếng Việt</option><option value="fr">Français</option>
+    </select></div>
+    <select id="theme" class="theme-select" aria-label="Theme">
+      <option value="ocean">🌊 Ocean Blue</option>
+      <option value="sky">☁️ Soft Sky</option>
+      <option value="navy">🌌 Navy Blue</option>
+      <option value="aqua">🫧 Aqua</option>
+      <option value="lavender">💠 Blue Lavender</option>
+    </select>
+    <button class="pdf-btn" onclick="downloadPDF()">⇩ <span data-i18n="downloadPDF">下載 PDF</span></button>
+  </div>
+</div>
+
+<section id="dashboard" class="section active">
+  <div class="hero">
+    <div><div class="eyebrow" data-i18n="eyebrow">PRIVATE HEALTH PROFILE</div><h2 data-i18n="heroTitle">你的隨身電子病歷</h2><p data-i18n="heroText">把重要病史、手術、用藥、過敏、檢查、家族史與預防醫療集中在一個漂亮、易讀、可多國語言切換的健康護照中。</p></div>
+    <div class="med-id"><span data-i18n="recordNo">Medical Record No.</span><strong>PMR-2026-0001</strong></div>
+  </div>
+  <div class="grid">
+    <div class="card span-12"><h3 data-i18n="snapshot">健康資料快照</h3><div class="kpis"><div class="kpi"><small data-i18n="activeProblems">目前重要問題</small><b>0</b></div><div class="kpi"><small data-i18n="medications">目前用藥</small><b>0</b></div><div class="kpi"><small data-i18n="allergies">過敏／不良反應</small><b>0</b></div><div class="kpi"><small data-i18n="documents">重要文件</small><b>0</b></div></div></div>
+    <div class="card span-8"><h3 data-i18n="quickProfile">快速個人摘要</h3><div class="list">
+      <div class="item"><div class="icon">●</div><div><strong data-i18n="identity">基本身分</strong><small data-i18n="identityDesc">姓名、生日、血型、身高、體重、緊急聯絡人</small></div></div>
+      <div class="item"><div class="icon">+</div><div><strong data-i18n="critical">重要醫療資訊</strong><small data-i18n="criticalDesc">疾病史、手術史、住院史、用藥與過敏</small></div></div>
+      <div class="item"><div class="icon">⌁</div><div><strong data-i18n="continuity">醫療連續性</strong><small data-i18n="continuityDesc">檢查結果、影像、疫苗、家族史與長期追蹤</small></div></div>
+    </div></div>
+    <div class="card span-4"><h3 data-i18n="emergency">緊急資訊</h3><div class="notice" data-i18n="emergencyText">此區建議只放醫療人員在急診或跨國就醫時最需要知道的資訊。</div><div class="tags" style="margin-top:14px"><span class="tag" data-i18n="tagAllergy">藥物過敏</span><span class="tag" data-i18n="tagBlood">血型</span><span class="tag" data-i18n="tagMeds">目前用藥</span><span class="tag" data-i18n="tagContact">緊急聯絡人</span></div></div>
+  </div>
+</section>
+
+<section id="personal" class="section"><div class="toolbar"><h2 data-i18n="personalTitle">個人資料</h2><button class="btn primary" onclick="saveSection('personal')" data-i18n="save">儲存</button></div><div class="card"><div class="form-grid">
+<div class="field"><label data-i18n="name">姓名</label><input placeholder="Your full name"></div><div class="field"><label data-i18n="dob">出生日期</label><input type="date"></div>
+<div class="field"><label data-i18n="sex">生理性別</label><select><option>—</option><option>Female</option><option>Male</option><option>Other</option></select></div><div class="field"><label data-i18n="blood">血型</label><input placeholder="A+"></div>
+<div class="field"><label data-i18n="height">身高</label><input placeholder="cm"></div><div class="field"><label data-i18n="weight">體重</label><input placeholder="kg"></div>
+<div class="field"><label data-i18n="occupation">職業</label><input></div><div class="field"><label data-i18n="nationality">國籍／居住地</label><input></div>
+<div class="field full"><label data-i18n="emergencyContact">緊急聯絡人</label><input placeholder="Name / Relationship / Phone"></div>
+<div class="field full"><label data-i18n="lifestyle">生活習慣與重要背景</label><textarea placeholder="Smoking, alcohol, exercise, diet, travel or other clinically relevant information..."></textarea></div>
+</div></div></section>
+
+<section id="history" class="section"><div class="toolbar"><h2 data-i18n="historyTitle">疾病史</h2><button class="btn primary" onclick="saveSection('history')" data-i18n="save">儲存</button></div><div class="card"><div class="form-grid">
+<div class="field"><label data-i18n="condition">疾病／診斷</label><input></div><div class="field"><label data-i18n="diagnosisDate">診斷日期</label><input type="date"></div>
+<div class="field"><label data-i18n="status">目前狀態</label><select><option>Active</option><option>Resolved</option><option>In remission</option><option>Unknown</option></select></div><div class="field"><label data-i18n="doctor">主要醫師／醫院</label><input></div>
+<div class="field full"><label data-i18n="historyDetails">病程、治療與重要結果</label><textarea></textarea></div>
+</div><div class="notice" style="margin-top:15px" data-i18n="historyHint">建議將「慢性病、重大疾病、感染症、心理健康相關重要病史、過去異常檢查」分開記錄，並保留診斷日期與原始報告。</div></div></section>
+
+<section id="family" class="section"><div class="toolbar"><h2 data-i18n="familyTitle">家族史</h2><button class="btn primary" onclick="saveSection('family')" data-i18n="save">儲存</button></div><div class="card"><table class="table"><thead><tr><th data-i18n="relative">親屬</th><th data-i18n="condition">疾病</th><th data-i18n="age">發病年齡</th><th data-i18n="notes">備註</th></tr></thead><tbody><tr><td>父親</td><td><input></td><td><input type="number"></td><td><input></td></tr><tr><td>母親</td><td><input></td><td><input type="number"></td><td><input></td></tr><tr><td>祖父母</td><td><input></td><td><input type="number"></td><td><input></td></tr><tr><td>兄弟姊妹</td><td><input></td><td><input type="number"></td><td><input></td></tr></tbody></table><div class="notice" style="margin-top:15px" data-i18n="familyHint">特別建議記錄癌症、心肌梗塞、中風、糖尿病、遺傳疾病，以及「發病年齡」。</div></div></section>
+
+<section id="surgery" class="section"><div class="toolbar"><h2 data-i18n="surgeryTitle">手術／住院史</h2><button class="btn primary" onclick="saveSection('surgery')" data-i18n="save">儲存</button></div><div class="card"><div class="form-grid">
+<div class="field"><label data-i18n="procedure">手術／住院原因</label><input></div><div class="field"><label data-i18n="date">日期</label><input type="date"></div>
+<div class="field"><label data-i18n="hospital">醫院</label><input></div><div class="field"><label data-i18n="surgeon">醫師</label><input></div>
+<div class="field full"><label data-i18n="procedureDetails">手術方式、麻醉、併發症、病理結果</label><textarea></textarea></div>
+</div></div></section>
+
+<section id="meds" class="section"><div class="toolbar"><h2 data-i18n="medTitle">用藥／過敏</h2><button class="btn primary" onclick="saveSection('meds')" data-i18n="save">儲存</button></div><div class="grid">
+<div class="card span-6"><h3 data-i18n="currentMeds">目前用藥</h3><div class="form-grid"><div class="field"><label data-i18n="drug">藥名</label><input></div><div class="field"><label data-i18n="dose">劑量／頻率</label><input></div><div class="field"><label data-i18n="reason">用途</label><input></div><div class="field"><label data-i18n="since">開始日期</label><input type="date"></div></div></div>
+<div class="card span-6"><h3 data-i18n="allergyTitle">過敏與不良反應</h3><div class="form-grid"><div class="field"><label data-i18n="allergen">藥物／食物／其他</label><input></div><div class="field"><label data-i18n="reaction">反應</label><input></div><div class="field full"><label data-i18n="severity">嚴重程度與處置</label><textarea></textarea></div></div></div>
+</div></section>
+
+<section id="tests" class="section"><div class="toolbar"><h2 data-i18n="testsTitle">檢查／影像</h2><button class="btn primary" onclick="saveSection('tests')" data-i18n="save">儲存</button></div><div class="card"><table class="table"><thead><tr><th data-i18n="date">日期</th><th data-i18n="test">檢查</th><th data-i18n="result">結果／數值</th><th data-i18n="facility">醫院／機構</th><th data-i18n="followup">追蹤</th></tr></thead><tbody><tr><td><input type="date"></td><td><input></td><td><input></td><td><input></td><td><input></td></tr><tr><td><input type="date"></td><td><input></td><td><input></td><td><input></td><td><input></td></tr></tbody></table><div class="notice" style="margin-top:15px" data-i18n="testsHint">可分類：血液／尿液、心電圖、超音波、X-ray、CT、MRI、內視鏡、病理、基因檢測與其他特殊檢查。</div></div></section>
+
+<section id="vaccines" class="section"><div class="toolbar"><h2 data-i18n="vaccinesTitle">疫苗／預防醫療</h2><button class="btn primary" onclick="saveSection('vaccines')" data-i18n="save">儲存</button></div><div class="card"><div class="form-grid"><div class="field"><label data-i18n="vaccine">疫苗／篩檢</label><input></div><div class="field"><label data-i18n="date">日期</label><input type="date"></div><div class="field"><label data-i18n="result">結果</label><input></div><div class="field"><label data-i18n="next">下次／追蹤日期</label><input type="date"></div><div class="field full"><label data-i18n="preventiveNotes">備註</label><textarea placeholder="Vaccines, cancer screening, dental/eye care, annual checkups..."></textarea></div></div></div></section>
+
+<section id="reproductive" class="section"><div class="toolbar"><h2 data-i18n="reproductiveTitle">婦科／生殖健康</h2><button class="btn primary" onclick="saveSection('reproductive')" data-i18n="save">儲存</button></div><div class="card"><div class="notice" data-i18n="reproductiveHint">此模組可記錄月經、婦科檢查、懷孕／生育史、荷爾蒙、卵巢功能、IVF／胚胎與其他生殖醫療資料。</div><div class="form-grid" style="margin-top:15px"><div class="field"><label data-i18n="cycle">月經／週期</label><input></div><div class="field"><label>AMH / AFC</label><input></div><div class="field"><label data-i18n="pregnancy">懷孕／生育史</label><input></div><div class="field"><label>IVF / PGT-A</label><input></div><div class="field full"><label data-i18n="reproductiveDetails">其他重要資料</label><textarea></textarea></div></div></div></section>
+
+<section id="documents" class="section"><div class="toolbar"><h2 data-i18n="docsTitle">文件中心</h2></div><div class="card"><div class="notice" data-i18n="docsHint">正式版建議將 PDF、影像與報告檔案以日期分類保存，例如：2026-08-08_MRI_Brain_Report.pdf。這個純 HTML demo 不會把檔案上傳到伺服器。</div><div class="form-grid" style="margin-top:15px"><div class="field"><label data-i18n="docName">文件名稱</label><input></div><div class="field"><label data-i18n="docDate">文件日期</label><input type="date"></div><div class="field full"><label data-i18n="docCategory">分類</label><select><option>Laboratory</option><option>Imaging</option><option>Operative report</option><option>Prescription</option><option>Genetic / PGT</option><option>Other</option></select></div></div></div></section>
+
+<div class="footer">Personal Medical Passport • Static HTML / CSS / JavaScript • v1.0</div>
+</main></div>
+
+<script>
+const T={
+"zh-TW":{brand:"Personal Medical Passport",brandSub:"個人隨身電子病歷",navDashboard:"總覽",navPersonal:"個人資料",navHistory:"疾病史",navFamily:"家族史",navSurgery:"手術／住院史",navMeds:"用藥／過敏",navTests:"檢查／影像",navVaccines:"疫苗／預防醫療",navReproductive:"婦科／生殖",navDocs:"文件中心",privacyTitle:"隱私提醒",privacyText:"此版本為純前端靜態網站。資料僅存在瀏覽器記憶體，重新整理後不保證保留；正式使用前應加入加密儲存與備份機制。",offline:"離線 • 私人健康紀錄",eyebrow:"PRIVATE HEALTH PROFILE",heroTitle:"你的隨身電子病歷",heroText:"把重要病史、手術、用藥、過敏、檢查、家族史與預防醫療集中在一個漂亮、易讀、可多國語言切換的健康護照中。",recordNo:"病歷編號",snapshot:"健康資料快照",activeProblems:"目前重要問題",medications:"目前用藥",allergies:"過敏／不良反應",documents:"重要文件",quickProfile:"快速個人摘要",identity:"基本身分",identityDesc:"姓名、生日、血型、身高、體重、緊急聯絡人",critical:"重要醫療資訊",criticalDesc:"疾病史、手術史、住院史、用藥與過敏",continuity:"醫療連續性",continuityDesc:"檢查結果、影像、疫苗、家族史與長期追蹤",emergency:"緊急資訊",emergencyText:"此區建議只放醫療人員在急診或跨國就醫時最需要知道的資訊。",tagAllergy:"藥物過敏",tagBlood:"血型",tagMeds:"目前用藥",tagContact:"緊急聯絡人",save:"儲存",personalTitle:"個人資料",name:"姓名",dob:"出生日期",sex:"生理性別",blood:"血型",height:"身高",weight:"體重",occupation:"職業",nationality:"國籍／居住地",emergencyContact:"緊急聯絡人",lifestyle:"生活習慣與重要背景",historyTitle:"疾病史",condition:"疾病／診斷",diagnosisDate:"診斷日期",status:"目前狀態",doctor:"主要醫師／醫院",historyDetails:"病程、治療與重要結果",historyHint:"建議將慢性病、重大疾病、感染症、心理健康相關重要病史、過去異常檢查分開記錄，並保留診斷日期與原始報告。",familyTitle:"家族史",relative:"親屬",age:"發病年齡",notes:"備註",familyHint:"特別建議記錄癌症、心肌梗塞、中風、糖尿病、遺傳疾病，以及發病年齡。",surgeryTitle:"手術／住院史",procedure:"手術／住院原因",date:"日期",hospital:"醫院",surgeon:"醫師",procedureDetails:"手術方式、麻醉、併發症、病理結果",medTitle:"用藥／過敏",currentMeds:"目前用藥",drug:"藥名",dose:"劑量／頻率",reason:"用途",since:"開始日期",allergyTitle:"過敏與不良反應",allergen:"藥物／食物／其他",reaction:"反應",severity:"嚴重程度與處置",testsTitle:"檢查／影像",test:"檢查",result:"結果／數值",facility:"醫院／機構",followup:"追蹤",testsHint:"可分類：血液／尿液、心電圖、超音波、X-ray、CT、MRI、內視鏡、病理、基因檢測與其他特殊檢查。",vaccinesTitle:"疫苗／預防醫療",vaccine:"疫苗／篩檢",next:"下次／追蹤日期",preventiveNotes:"備註",reproductiveTitle:"婦科／生殖健康",reproductiveHint:"此模組可記錄月經、婦科檢查、懷孕／生育史、荷爾蒙、卵巢功能、IVF／胚胎與其他生殖醫療資料。",cycle:"月經／週期",pregnancy:"懷孕／生育史",reproductiveDetails:"其他重要資料",docsTitle:"文件中心",docsHint:"正式版建議將 PDF、影像與報告檔案以日期分類保存，例如：2026-08-08_MRI_Brain_Report.pdf。這個純 HTML demo 不會把檔案上傳到伺服器。",docName:"文件名稱",docDate:"文件日期",docCategory:"分類"},
+en:{brand:"Personal Medical Passport",brandSub:"Portable personal medical record",navDashboard:"Overview",navPersonal:"Personal Profile",navHistory:"Medical History",navFamily:"Family History",navSurgery:"Surgery / Hospitalization",navMeds:"Medications / Allergies",navTests:"Tests / Imaging",navVaccines:"Vaccines / Prevention",navReproductive:"Reproductive Health",navDocs:"Documents",privacyTitle:"Privacy notice",privacyText:"This is a frontend-only static demo. Data is kept only in browser memory and may not survive refresh. Production use should add encrypted storage and backup.",offline:"Offline • Private local record",eyebrow:"PRIVATE HEALTH PROFILE",heroTitle:"Your Personal Medical Passport",heroText:"Keep essential medical history, surgeries, medications, allergies, tests, family history and preventive care in one elegant multilingual health passport.",recordNo:"Medical Record No.",snapshot:"Health Snapshot",activeProblems:"Active issues",medications:"Current medications",allergies:"Allergies / reactions",documents:"Important documents",quickProfile:"Quick Profile",identity:"Identity",identityDesc:"Name, date of birth, blood type, height, weight and emergency contact",critical:"Critical medical information",criticalDesc:"Medical history, surgery, hospitalization, medications and allergies",continuity:"Continuity of care",continuityDesc:"Test results, imaging, vaccines, family history and long-term follow-up",emergency:"Emergency information",emergencyText:"Keep only information clinicians need most during emergency or international care.",tagAllergy:"Drug allergy",tagBlood:"Blood type",tagMeds:"Current meds",tagContact:"Emergency contact",save:"Save",personalTitle:"Personal Profile",name:"Full name",dob:"Date of birth",sex:"Sex",blood:"Blood type",height:"Height",weight:"Weight",occupation:"Occupation",nationality:"Nationality / residence",emergencyContact:"Emergency contact",lifestyle:"Lifestyle and relevant background",historyTitle:"Medical History",condition:"Condition / diagnosis",diagnosisDate:"Diagnosis date",status:"Current status",doctor:"Primary physician / hospital",historyDetails:"Course, treatment and important outcomes",historyHint:"Record chronic diseases, major illnesses, infections, relevant mental health history and previous abnormal findings separately, with dates and original reports.",familyTitle:"Family History",relative:"Relative",age:"Age at onset",notes:"Notes",familyHint:"Especially record cancer, heart attack, stroke, diabetes, inherited conditions and age at onset.",surgeryTitle:"Surgery / Hospitalization",procedure:"Procedure / reason for admission",date:"Date",hospital:"Hospital",surgeon:"Physician",procedureDetails:"Procedure, anesthesia, complications and pathology",medTitle:"Medications / Allergies",currentMeds:"Current medications",drug:"Medication",dose:"Dose / frequency",reason:"Indication",since:"Start date",allergyTitle:"Allergies and adverse reactions",allergen:"Drug / food / other",reaction:"Reaction",severity:"Severity and management",testsTitle:"Tests / Imaging",test:"Test",result:"Result / value",facility:"Facility",followup:"Follow-up",testsHint:"Categories may include laboratory, ECG, ultrasound, X-ray, CT, MRI, endoscopy, pathology, genetic testing and other investigations.",vaccinesTitle:"Vaccines / Preventive Care",vaccine:"Vaccine / screening",next:"Next / follow-up date",preventiveNotes:"Notes",reproductiveTitle:"Reproductive Health",reproductiveHint:"Record menstrual history, gynecology, pregnancy history, hormones, ovarian function, IVF / embryos and other reproductive care.",cycle:"Menstrual cycle",pregnancy:"Pregnancy / reproductive history",reproductiveDetails:"Other important information",docsTitle:"Document Center",docsHint:"For production, store PDFs, images and reports by date, e.g. 2026-08-08_MRI_Brain_Report.pdf. This static HTML demo does not upload files.",docName:"Document name",docDate:"Document date",docCategory:"Category",downloadPDF:"Download PDF"},
+"ja":{brand:"Personal Medical Passport",brandSub:"携帯型個人電子カルテ",navDashboard:"概要",navPersonal:"個人情報",navHistory:"既往歴",navFamily:"家族歴",navSurgery:"手術・入院歴",navMeds:"薬剤・アレルギー",navTests:"検査・画像",navVaccines:"予防接種・予防医療",navReproductive:"婦人科・生殖医療",navDocs:"書類",privacyTitle:"プライバシー",privacyText:"これはフロントエンドのみの静的デモです。データはブラウザ上にのみ保持され、更新で失われる場合があります。本番では暗号化保存とバックアップを追加してください。",offline:"オフライン • 個人健康記録",eyebrow:"PRIVATE HEALTH PROFILE",heroTitle:"あなたの携帯型電子カルテ",heroText:"既往歴、手術、薬剤、アレルギー、検査、家族歴、予防医療を一つの多言語健康パスポートにまとめます。",recordNo:"カルテ番号",snapshot:"健康情報",activeProblems:"現在の問題",medications:"現在の薬",allergies:"アレルギー・反応",documents:"重要書類",quickProfile:"プロフィール",identity:"基本情報",identityDesc:"氏名、生年月日、血液型、身長、体重、緊急連絡先",critical:"重要な医療情報",criticalDesc:"既往歴、手術・入院歴、薬剤、アレルギー",continuity:"継続診療",continuityDesc:"検査、画像、予防接種、家族歴、長期フォロー",emergency:"緊急情報",emergencyText:"救急・海外受診時に医療者が最初に必要とする情報を記載します。",tagAllergy:"薬剤アレルギー",tagBlood:"血液型",tagMeds:"現在の薬",tagContact:"緊急連絡先",save:"保存",personalTitle:"個人情報",name:"氏名",dob:"生年月日",sex:"性別",blood:"血液型",height:"身長",weight:"体重",occupation:"職業",nationality:"国籍・居住地",emergencyContact:"緊急連絡先",lifestyle:"生活習慣・背景",historyTitle:"既往歴",condition:"疾患・診断",diagnosisDate:"診断日",status:"現在の状態",doctor:"主治医・病院",historyDetails:"経過・治療・重要な結果",familyTitle:"家族歴",relative:"続柄",age:"発症年齢",notes:"備考",familyHint:"がん、心筋梗塞、脳卒中、糖尿病、遺伝疾患と発症年齢を記録してください。",surgeryTitle:"手術・入院歴",procedure:"手術・入院理由",date:"日付",hospital:"病院",surgeon:"医師",procedureDetails:"術式、麻酔、合併症、病理結果",medTitle:"薬剤・アレルギー",currentMeds:"現在の薬",drug:"薬剤名",dose:"用量・頻度",reason:"目的",since:"開始日",allergyTitle:"アレルギー・副作用",allergen:"薬剤・食物・その他",reaction:"反応",severity:"重症度・対応",testsTitle:"検査・画像",test:"検査",result:"結果・数値",facility:"医療機関",followup:"フォロー",vaccinesTitle:"予防接種・予防医療",vaccine:"ワクチン・検診",next:"次回・フォロー日",preventiveNotes:"備考",reproductiveTitle:"婦人科・生殖医療",reproductiveHint:"月経、婦人科検査、妊娠・出産歴、ホルモン、卵巣機能、IVF・胚などを記録します。",cycle:"月経周期",pregnancy:"妊娠・生殖歴",reproductiveDetails:"その他の重要情報",docsTitle:"書類",docsHint:"本番ではPDF、画像、レポートを日付別に保存してください。例：2026-08-08_MRI_Brain_Report.pdf。",docName:"書類名",docDate:"書類日",docCategory:"分類",downloadPDF:"PDFをダウンロード"},
+"ko":{brand:"Personal Medical Passport",brandSub:"휴대용 개인 전자병력",navDashboard:"개요",navPersonal:"개인 정보",navHistory:"질병력",navFamily:"가족력",navSurgery:"수술·입원력",navMeds:"약물·알레르기",navTests:"검사·영상",navVaccines:"예방접종·예방의료",navReproductive:"여성·생식 건강",navDocs:"문서",privacyTitle:"개인정보 안내",privacyText:"프런트엔드 정적 데모입니다. 데이터는 브라우저 메모리에만 있으며 새로고침 시 사라질 수 있습니다. 실제 사용에는 암호화 저장과 백업이 필요합니다.",offline:"오프라인 • 개인 건강 기록",eyebrow:"PRIVATE HEALTH PROFILE",heroTitle:"나의 휴대용 전자병력",heroText:"질병력, 수술, 약물, 알레르기, 검사, 가족력과 예방의료를 하나의 다국어 건강 여권에 정리합니다.",recordNo:"의무기록 번호",snapshot:"건강 정보 요약",activeProblems:"현재 문제",medications:"현재 복용약",allergies:"알레르기·이상반응",documents:"중요 문서",quickProfile:"빠른 프로필",identity:"기본 정보",identityDesc:"이름, 생년월일, 혈액형, 키, 체중, 비상 연락처",critical:"중요 의료 정보",criticalDesc:"질병력, 수술·입원력, 약물과 알레르기",continuity:"진료 연속성",continuityDesc:"검사, 영상, 예방접종, 가족력과 장기 추적",emergency:"응급 정보",emergencyText:"응급 또는 해외 진료 시 의료진에게 가장 필요한 정보만 입력하세요.",tagAllergy:"약물 알레르기",tagBlood:"혈액형",tagMeds:"현재 약물",tagContact:"비상 연락처",save:"저장",personalTitle:"개인 정보",name:"이름",dob:"생년월일",sex:"성별",blood:"혈액형",height:"키",weight:"체중",occupation:"직업",nationality:"국적·거주지",emergencyContact:"비상 연락처",lifestyle:"생활습관 및 배경",historyTitle:"질병력",condition:"질환·진단",diagnosisDate:"진단일",status:"현재 상태",doctor:"주치의·병원",historyDetails:"경과·치료·중요 결과",familyTitle:"가족력",relative:"가족 관계",age:"발병 연령",notes:"비고",familyHint:"암, 심근경색, 뇌졸중, 당뇨, 유전질환과 발병 연령을 기록하세요.",surgeryTitle:"수술·입원력",procedure:"수술·입원 사유",date:"날짜",hospital:"병원",surgeon:"의사",procedureDetails:"수술법, 마취, 합병증, 병리 결과",medTitle:"약물·알레르기",currentMeds:"현재 복용약",drug:"약물명",dose:"용량·횟수",reason:"용도",since:"시작일",allergyTitle:"알레르기·이상반응",allergen:"약물·음식·기타",reaction:"반응",severity:"중증도·처치",testsTitle:"검사·영상",test:"검사",result:"결과·수치",facility:"의료기관",followup:"추적",vaccinesTitle:"예방접종·예방의료",vaccine:"백신·검진",next:"다음·추적일",preventiveNotes:"비고",reproductiveTitle:"여성·생식 건강",reproductiveHint:"월경, 산부인과 검사, 임신·출산력, 호르몬, 난소 기능, IVF·배아 등을 기록할 수 있습니다.",cycle:"월경 주기",pregnancy:"임신·생식력",reproductiveDetails:"기타 중요 정보",docsTitle:"문서 센터",docsHint:"실제 버전에서는 PDF, 영상, 보고서를 날짜별로 보관하세요. 예: 2026-08-08_MRI_Brain_Report.pdf.",docName:"문서명",docDate:"문서 날짜",docCategory:"분류",downloadPDF:"PDF 다운로드"},
+"vi":{brand:"Personal Medical Passport",brandSub:"Hồ sơ bệnh án cá nhân",navDashboard:"Tổng quan",navPersonal:"Thông tin cá nhân",navHistory:"Tiền sử bệnh",navFamily:"Tiền sử gia đình",navSurgery:"Phẫu thuật / Nhập viện",navMeds:"Thuốc / Dị ứng",navTests:"Xét nghiệm / Hình ảnh",navVaccines:"Vắc-xin / Phòng bệnh",navReproductive:"Sức khỏe sinh sản",navDocs:"Tài liệu",privacyTitle:"Lưu ý riêng tư",privacyText:"Đây là bản demo tĩnh chỉ chạy ở giao diện. Dữ liệu chỉ nằm trong bộ nhớ trình duyệt và có thể mất khi tải lại. Bản chính thức nên có lưu trữ mã hóa và sao lưu.",offline:"Ngoại tuyến • Hồ sơ sức khỏe riêng tư",eyebrow:"PRIVATE HEALTH PROFILE",heroTitle:"Hộ chiếu bệnh án cá nhân",heroText:"Tập hợp tiền sử bệnh, phẫu thuật, thuốc, dị ứng, xét nghiệm, tiền sử gia đình và chăm sóc dự phòng trong một hồ sơ sức khỏe đa ngôn ngữ.",recordNo:"Mã hồ sơ",snapshot:"Tóm tắt sức khỏe",activeProblems:"Vấn đề hiện tại",medications:"Thuốc đang dùng",allergies:"Dị ứng / phản ứng",documents:"Tài liệu quan trọng",quickProfile:"Hồ sơ nhanh",identity:"Thông tin cơ bản",identityDesc:"Họ tên, ngày sinh, nhóm máu, chiều cao, cân nặng và liên hệ khẩn cấp",critical:"Thông tin y tế quan trọng",criticalDesc:"Tiền sử bệnh, phẫu thuật, nhập viện, thuốc và dị ứng",continuity:"Liên tục chăm sóc",continuityDesc:"Kết quả xét nghiệm, hình ảnh, vắc-xin, tiền sử gia đình và theo dõi dài hạn",emergency:"Thông tin cấp cứu",emergencyText:"Chỉ ghi những thông tin nhân viên y tế cần nhất khi cấp cứu hoặc khám ở nước ngoài.",tagAllergy:"Dị ứng thuốc",tagBlood:"Nhóm máu",tagMeds:"Thuốc hiện tại",tagContact:"Liên hệ khẩn cấp",save:"Lưu",personalTitle:"Thông tin cá nhân",name:"Họ và tên",dob:"Ngày sinh",sex:"Giới tính",blood:"Nhóm máu",height:"Chiều cao",weight:"Cân nặng",occupation:"Nghề nghiệp",nationality:"Quốc tịch / nơi ở",emergencyContact:"Liên hệ khẩn cấp",lifestyle:"Lối sống và thông tin liên quan",historyTitle:"Tiền sử bệnh",condition:"Bệnh / chẩn đoán",diagnosisDate:"Ngày chẩn đoán",status:"Tình trạng hiện tại",doctor:"Bác sĩ / bệnh viện",historyDetails:"Diễn biến, điều trị và kết quả",familyTitle:"Tiền sử gia đình",relative:"Quan hệ",age:"Tuổi khởi phát",notes:"Ghi chú",familyHint:"Nên ghi ung thư, nhồi máu cơ tim, đột quỵ, tiểu đường, bệnh di truyền và tuổi khởi phát.",surgeryTitle:"Phẫu thuật / Nhập viện",procedure:"Phẫu thuật / lý do nhập viện",date:"Ngày",hospital:"Bệnh viện",surgeon:"Bác sĩ",procedureDetails:"Phương pháp, gây mê, biến chứng và giải phẫu bệnh",medTitle:"Thuốc / Dị ứng",currentMeds:"Thuốc đang dùng",drug:"Tên thuốc",dose:"Liều / tần suất",reason:"Chỉ định",since:"Ngày bắt đầu",allergyTitle:"Dị ứng và phản ứng bất lợi",allergen:"Thuốc / thức ăn / khác",reaction:"Phản ứng",severity:"Mức độ và xử trí",testsTitle:"Xét nghiệm / Hình ảnh",test:"Xét nghiệm",result:"Kết quả / giá trị",facility:"Cơ sở y tế",followup:"Theo dõi",vaccinesTitle:"Vắc-xin / Phòng bệnh",vaccine:"Vắc-xin / sàng lọc",next:"Lần tiếp theo / ngày theo dõi",preventiveNotes:"Ghi chú",reproductiveTitle:"Sức khỏe sinh sản",reproductiveHint:"Có thể ghi chu kỳ kinh, khám phụ khoa, tiền sử mang thai, hormone, chức năng buồng trứng, IVF / phôi và chăm sóc sinh sản khác.",cycle:"Chu kỳ kinh",pregnancy:"Tiền sử mang thai / sinh sản",reproductiveDetails:"Thông tin quan trọng khác",docsTitle:"Trung tâm tài liệu",docsHint:"Bản chính thức nên lưu PDF, hình ảnh và báo cáo theo ngày. Ví dụ: 2026-08-08_MRI_Brain_Report.pdf.",docName:"Tên tài liệu",docDate:"Ngày tài liệu",docCategory:"Phân loại",downloadPDF:"Tải PDF"},
+"fr":{brand:"Personal Medical Passport",brandSub:"Dossier médical personnel portable",navDashboard:"Vue d’ensemble",navPersonal:"Profil personnel",navHistory:"Antécédents médicaux",navFamily:"Antécédents familiaux",navSurgery:"Chirurgie / Hospitalisation",navMeds:"Médicaments / Allergies",navTests:"Examens / Imagerie",navVaccines:"Vaccins / Prévention",navReproductive:"Santé reproductive",navDocs:"Documents",privacyTitle:"Confidentialité",privacyText:"Ceci est une démo statique côté frontend. Les données restent en mémoire du navigateur et peuvent être perdues au rechargement. Une version réelle doit ajouter stockage chiffré et sauvegardes.",offline:"Hors ligne • Dossier privé",eyebrow:"PRIVATE HEALTH PROFILE",heroTitle:"Votre passeport médical personnel",heroText:"Regroupez antécédents, chirurgies, médicaments, allergies, examens, antécédents familiaux et prévention dans un dossier de santé multilingue.",recordNo:"Numéro de dossier",snapshot:"Résumé de santé",activeProblems:"Problèmes actuels",medications:"Médicaments actuels",allergies:"Allergies / réactions",documents:"Documents importants",quickProfile:"Profil rapide",identity:"Identité",identityDesc:"Nom, date de naissance, groupe sanguin, taille, poids et contact d’urgence",critical:"Informations médicales importantes",criticalDesc:"Antécédents, chirurgie, hospitalisation, médicaments et allergies",continuity:"Continuité des soins",continuityDesc:"Résultats, imagerie, vaccins, antécédents familiaux et suivi",emergency:"Informations d’urgence",emergencyText:"Indiquez ici les informations les plus utiles aux soignants en urgence ou à l’étranger.",tagAllergy:"Allergie médicamenteuse",tagBlood:"Groupe sanguin",tagMeds:"Médicaments actuels",tagContact:"Contact d’urgence",save:"Enregistrer",personalTitle:"Profil personnel",name:"Nom complet",dob:"Date de naissance",sex:"Sexe",blood:"Groupe sanguin",height:"Taille",weight:"Poids",occupation:"Profession",nationality:"Nationalité / résidence",emergencyContact:"Contact d’urgence",lifestyle:"Mode de vie et contexte",historyTitle:"Antécédents médicaux",condition:"Maladie / diagnostic",diagnosisDate:"Date du diagnostic",status:"État actuel",doctor:"Médecin / hôpital",historyDetails:"Évolution, traitement et résultats",familyTitle:"Antécédents familiaux",relative:"Lien familial",age:"Âge au début",notes:"Notes",familyHint:"Notez particulièrement les cancers, infarctus, AVC, diabète, maladies héréditaires et l’âge de début.",surgeryTitle:"Chirurgie / Hospitalisation",procedure:"Intervention / motif d’hospitalisation",date:"Date",hospital:"Hôpital",surgeon:"Médecin",procedureDetails:"Technique, anesthésie, complications et anatomopathologie",medTitle:"Médicaments / Allergies",currentMeds:"Médicaments actuels",drug:"Médicament",dose:"Dose / fréquence",reason:"Indication",since:"Date de début",allergyTitle:"Allergies et effets indésirables",allergen:"Médicament / aliment / autre",reaction:"Réaction",severity:"Gravité et prise en charge",testsTitle:"Examens / Imagerie",test:"Examen",result:"Résultat / valeur",facility:"Établissement",followup:"Suivi",vaccinesTitle:"Vaccins / Prévention",vaccine:"Vaccin / dépistage",next:"Prochain / suivi",preventiveNotes:"Notes",reproductiveTitle:"Santé reproductive",reproductiveHint:"Enregistrez cycle menstruel, gynécologie, grossesse, hormones, fonction ovarienne, FIV / embryons et autres soins reproductifs.",cycle:"Cycle menstruel",pregnancy:"Antécédents de grossesse / reproduction",reproductiveDetails:"Autres informations importantes",docsTitle:"Centre de documents",docsHint:"Dans la version finale, classez les PDF, images et rapports par date, par exemple : 2026-08-08_MRI_Brain_Report.pdf.",docName:"Nom du document",docDate:"Date du document",docCategory:"Catégorie",downloadPDF:"Télécharger PDF"}
+};
+
+function applyLang(lang){
+ const t=T[lang]||T["en"];
+ document.documentElement.lang=lang;
+ document.querySelectorAll("[data-i18n]").forEach(el=>{
+   const key=el.dataset.i18n;
+   if(t[key]) el.textContent=t[key];
+ });
+}
+document.getElementById("language").addEventListener("change",e=>applyLang(e.target.value));
+document.querySelectorAll(".nav button").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+   document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+   btn.classList.add("active");
+   document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+   document.getElementById(btn.dataset.section).classList.add("active");
+   window.scrollTo({top:0,behavior:"smooth"});
+ });
+});
+function saveSection(id){
+ const data={};
+ document.querySelectorAll("#"+id+" input,#"+id+" textarea,#"+id+" select").forEach((el,i)=>data[i]=el.value);
+ localStorage.setItem("pmr_"+id,JSON.stringify(data));
+ alert("Saved locally in this browser.");
+}
+document.querySelectorAll(".section").forEach(section=>{
+ const saved=localStorage.getItem("pmr_"+section.id);
+ if(saved){try{
+   const data=JSON.parse(saved);
+   section.querySelectorAll("input,textarea,select").forEach((el,i)=>{if(data[i]!==undefined)el.value=data[i]});
+ }catch(e){}}
+});
+
+const themes={
+  ocean:{
+    "--page-a":"#eef8ff","--page-b":"#f9fcff","--page-c":"#edf7ff",
+    "--sidebar-a":"#0d3158","--sidebar-b":"#164e7d","--accent":"#1d5d91","--accent-soft":"#eaf6ff"
+  },
+  sky:{
+    "--page-a":"#edf8ff","--page-b":"#ffffff","--page-c":"#e7f4ff",
+    "--sidebar-a":"#1d628f","--sidebar-b":"#5aa9d8","--accent":"#2d88bd","--accent-soft":"#e7f6ff"
+  },
+  navy:{
+    "--page-a":"#e8f0f8","--page-b":"#f5f8fc","--page-c":"#e5edf6",
+    "--sidebar-a":"#071c33","--sidebar-b":"#163b62","--accent":"#174d7a","--accent-soft":"#e7f0f8"
+  },
+  aqua:{
+    "--page-a":"#e9fbfb","--page-b":"#f9ffff","--page-c":"#e8f8ff",
+    "--sidebar-a":"#07566b","--sidebar-b":"#16809a","--accent":"#087b96","--accent-soft":"#e3f8fa"
+  },
+  lavender:{
+    "--page-a":"#f1f2ff","--page-b":"#fcfcff","--page-c":"#eef5ff",
+    "--sidebar-a":"#263f72","--sidebar-b":"#506aa1","--accent":"#425e9b","--accent-soft":"#eef0ff"
+  }
+};
+function applyTheme(name){
+  const theme=themes[name]||themes.ocean;
+  Object.entries(theme).forEach(([key,val])=>document.documentElement.style.setProperty(key,val));
+  localStorage.setItem("pmr_theme",name);
+}
+document.getElementById("theme").addEventListener("change",e=>applyTheme(e.target.value));
+
+function downloadPDF(){
+  const active=document.querySelector(".section.active");
+  const lang=document.getElementById("language").value;
+  const titleMap={
+    "zh-TW":"個人隨身電子病歷",
+    en:"Personal Medical Passport",
+    ja:"携帯型個人電子カルテ",
+    ko:"휴대용 개인 전자병력",
+    vi:"Hộ chiếu bệnh án cá nhân",
+    fr:"Passeport médical personnel"
+  };
+  document.title=titleMap[lang]||"Personal Medical Passport";
+  document.getElementById("printDate").textContent =
+    new Date().toLocaleString(lang==="zh-TW"?"zh-TW":lang);
+  window.print();
+  setTimeout(()=>{document.title="Personal Medical Passport";},1000);
+}
+const savedTheme=localStorage.getItem("pmr_theme")||"ocean";
+document.getElementById("theme").value=savedTheme;
+applyTheme(savedTheme);
+
+applyLang("zh-TW");
+</script>
+</body>
+</html>
